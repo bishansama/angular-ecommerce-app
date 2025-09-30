@@ -1,0 +1,119 @@
+<!-- Navigation Header -->
+<header class="main-header">
+  <nav class="navbar">
+    <div class="nav-container">
+      <!-- Logo -->
+      <div class="nav-brand">
+        <a routerLink="/" class="brand-link">
+          <h1>E-Shop</h1>
+        </a>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="nav-menu" [class.active]="isMenuOpen">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a routerLink="/products" routerLinkActive="active" class="nav-link">Products</a>
+          </li>
+          <li class="nav-item" *ngIf="isAuthenticated$ | async">
+            <a routerLink="/cart" routerLinkActive="active" class="nav-link">
+              Cart
+              <span class="cart-badge" *ngIf="cartItemCount$ | async as count">{{ count }}</span>
+            </a>
+          </li>
+          <li class="nav-item" *ngIf="isAuthenticated$ | async">
+            <a routerLink="/orders" routerLinkActive="active" class="nav-link">Orders</a>
+          </li>
+          <li class="nav-item" *ngIf="isAdmin$ | async">
+            <a routerLink="/admin" routerLinkActive="active" class="nav-link">Admin</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- User Menu -->
+      <div class="nav-actions">
+        <!-- Authenticated User Menu -->
+        <div class="user-menu" *ngIf="isAuthenticated$ | async; else authButtons">
+          <div class="user-dropdown" [class.open]="isUserMenuOpen">
+            <button class="user-toggle" (click)="toggleUserMenu()">
+              <span class="user-name" *ngIf="currentUser$ | async as user">
+                {{ user.firstName }} {{ user.lastName }}
+              </span>
+              <i class="dropdown-icon">▼</i>
+            </button>
+            <div class="dropdown-menu" *ngIf="isUserMenuOpen">
+              <a routerLink="/profile" class="dropdown-item" (click)="closeUserMenu()">
+                <i class="icon-user"></i>
+                My Profile
+              </a>
+              <a routerLink="/profile/orders" class="dropdown-item" (click)="closeUserMenu()">
+                <i class="icon-package"></i>
+                Order History
+              </a>
+              <a routerLink="/profile/settings" class="dropdown-item" (click)="closeUserMenu()">
+                <i class="icon-settings"></i>
+                Account Settings
+              </a>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item logout-btn" (click)="logout()">
+                <i class="icon-logout"></i>
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Authentication Buttons -->
+        <ng-template #authButtons>
+          <div class="auth-buttons">
+            <a routerLink="/auth/login" class="btn btn-outline">Login</a>
+            <a routerLink="/auth/register" class="btn btn-primary">Sign Up</a>
+          </div>
+        </ng-template>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-toggle" (click)="toggleMobileMenu()">
+          <span class="hamburger"></span>
+          <span class="hamburger"></span>
+          <span class="hamburger"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- Main Content -->
+<main class="main-content">
+  <router-outlet />
+</main>
+
+<!-- Footer -->
+<footer class="main-footer">
+  <div class="footer-container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>E-Shop</h3>
+        <p>Your trusted online shopping destination</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a routerLink="/products">Products</a></li>
+          <li><a routerLink="/auth/login" *ngIf="!(isAuthenticated$ | async)">Login</a></li>
+          <li><a routerLink="/profile" *ngIf="isAuthenticated$ | async">My Account</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h4>Customer Service</h4>
+        <ul>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Returns</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 E-Shop. All rights reserved.</p>
+    </div>
+  </div>
+</footer>

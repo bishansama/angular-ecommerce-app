@@ -1,0 +1,87 @@
+<div class="profile-dashboard">
+  <div class="dashboard-header">
+    <h1>My Profile</h1>
+    <p class="welcome-message" *ngIf="user">Welcome back, {{ user.firstName }}!</p>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Loading your profile...</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div class="dashboard-content" *ngIf="!isLoading">
+    <!-- User Info Card -->
+    <div class="profile-card">
+      <div class="card-header">
+        <h2>Account Information</h2>
+        <button class="edit-btn" (click)="navigateToSettings()">
+          <i class="icon-edit"></i>
+          Edit
+        </button>
+      </div>
+      <div class="user-info" *ngIf="user">
+        <div class="info-row">
+          <span class="label">Name:</span>
+          <span class="value">{{ user?.firstName }} {{ user?.lastName }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Email:</span>
+          <span class="value">{{ user?.email }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Role:</span>
+          <span class="value role-badge" [class]="user?.role">{{ user?.role | titlecase }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Statistics Card -->
+    <div class="stats-card" *ngIf="orderStats">
+      <div class="card-header">
+        <h2>Order Statistics</h2>
+        <button class="view-all-btn" (click)="navigateToOrders()">
+          View All Orders
+        </button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number">{{ orderStats.totalOrders }}</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">{{ orderStats.pendingOrders }}</div>
+          <div class="stat-label">Pending Orders</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">{{ orderStats.completedOrders }}</div>
+          <div class="stat-label">Completed Orders</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">${{ orderStats.totalRevenue.toFixed(2) }}</div>
+          <div class="stat-label">Total Spent</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="actions-card">
+      <h2>Quick Actions</h2>
+      <div class="actions-grid">
+        <button class="action-btn orders" (click)="navigateToOrders()">
+          <i class="icon-package"></i>
+          <span>View Orders</span>
+        </button>
+        <button class="action-btn settings" (click)="navigateToSettings()">
+          <i class="icon-settings"></i>
+          <span>Account Settings</span>
+        </button>
+        <button class="action-btn logout" (click)="logout()">
+          <i class="icon-logout"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

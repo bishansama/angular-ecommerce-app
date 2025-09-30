@@ -1,0 +1,163 @@
+<div class="account-settings">
+  <div class="page-header">
+    <h1>Account Settings</h1>
+    <p>Manage your account information and security settings</p>
+  </div>
+
+  <div class="settings-container" *ngIf="!isLoading">
+    <!-- Success/Error Messages -->
+    <div class="alert alert-success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+    <div class="alert alert-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Profile Information Section -->
+    <div class="settings-section">
+      <h2>Profile Information</h2>
+      <form [formGroup]="profileForm" (ngSubmit)="onProfileSubmit()" class="profile-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input
+              type="text"
+              id="firstName"
+              formControlName="firstName"
+              class="form-control"
+              [class.error]="getFieldError(profileForm, 'firstName')"
+            />
+            <div class="error-message" *ngIf="getFieldError(profileForm, 'firstName')">
+              {{ getFieldError(profileForm, 'firstName') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input
+              type="text"
+              id="lastName"
+              formControlName="lastName"
+              class="form-control"
+              [class.error]="getFieldError(profileForm, 'lastName')"
+            />
+            <div class="error-message" *ngIf="getFieldError(profileForm, 'lastName')">
+              {{ getFieldError(profileForm, 'lastName') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            class="form-control"
+            [class.error]="getFieldError(profileForm, 'email')"
+          />
+          <div class="error-message" *ngIf="getFieldError(profileForm, 'email')">
+            {{ getFieldError(profileForm, 'email') }}
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSaving || profileForm.invalid"
+          >
+            <span *ngIf="isSaving" class="loading-spinner"></span>
+            {{ isSaving ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Password Change Section -->
+    <div class="settings-section">
+      <h2>Change Password</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="onPasswordSubmit()" class="password-form">
+        <div class="form-group">
+          <label for="currentPassword">Current Password</label>
+          <input
+            type="password"
+            id="currentPassword"
+            formControlName="currentPassword"
+            class="form-control"
+            [class.error]="getFieldError(passwordForm, 'currentPassword')"
+          />
+          <div class="error-message" *ngIf="getFieldError(passwordForm, 'currentPassword')">
+            {{ getFieldError(passwordForm, 'currentPassword') }}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <input
+              type="password"
+              id="newPassword"
+              formControlName="newPassword"
+              class="form-control"
+              [class.error]="getFieldError(passwordForm, 'newPassword')"
+            />
+            <div class="error-message" *ngIf="getFieldError(passwordForm, 'newPassword')">
+              {{ getFieldError(passwordForm, 'newPassword') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm New Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              formControlName="confirmPassword"
+              class="form-control"
+              [class.error]="getFieldError(passwordForm, 'confirmPassword')"
+            />
+            <div class="error-message" *ngIf="getFieldError(passwordForm, 'confirmPassword')">
+              {{ getFieldError(passwordForm, 'confirmPassword') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSaving || passwordForm.invalid"
+          >
+            <span *ngIf="isSaving" class="loading-spinner"></span>
+            {{ isSaving ? 'Changing...' : 'Change Password' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="settings-section danger-zone">
+      <h2>Danger Zone</h2>
+      <div class="danger-content">
+        <div class="danger-info">
+          <h3>Delete Account</h3>
+          <p>Once you delete your account, there is no going back. Please be certain.</p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="deleteAccount()"
+          [disabled]="isSaving"
+        >
+          Delete Account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loading-spinner large"></div>
+    <p>Loading account settings...</p>
+  </div>
+</div>

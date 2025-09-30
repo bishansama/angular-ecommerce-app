@@ -1,0 +1,97 @@
+<div class="cart-container">
+  <!-- Header -->
+  <div class="cart-header">
+    <h1 class="cart-title">Shopping Cart</h1>
+    <div class="cart-actions" *ngIf="hasItems">
+      <button 
+        type="button" 
+        class="btn btn-outline clear-cart-btn"
+        (click)="onClearCart()"
+        [disabled]="loading">
+        Clear Cart
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-message" *ngIf="error">
+    <div class="alert alert-error">
+      <i class="icon-error"></i>
+      <span>{{ error }}</span>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading && !cart">
+    <div class="loading-spinner"></div>
+    <p>Loading your cart...</p>
+  </div>
+
+  <!-- Empty Cart -->
+  <div class="empty-cart" *ngIf="isEmpty && !loading">
+    <div class="empty-cart-content">
+      <div class="empty-cart-icon">
+        <i class="icon-cart-empty"></i>
+      </div>
+      <h2>Your cart is empty</h2>
+      <p>Looks like you haven't added anything to your cart yet.</p>
+      <button 
+        type="button" 
+        class="btn btn-primary"
+        (click)="onContinueShopping()">
+        Continue Shopping
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart Content -->
+  <div class="cart-content" *ngIf="hasItems">
+    <div class="cart-main">
+      <!-- Cart Items -->
+      <div class="cart-items">
+        <div class="cart-items-header">
+          <h2>Items ({{ cartSummary?.itemCount || 0 }})</h2>
+        </div>
+        
+        <div class="cart-items-list">
+          <app-cart-item
+            *ngFor="let item of cart?.items; trackBy: trackByItemId"
+            [item]="item"
+            [loading]="loading"
+            (updateQuantity)="onUpdateQuantity($event)"
+            (removeItem)="onRemoveItem($event)">
+          </app-cart-item>
+        </div>
+      </div>
+
+      <!-- Continue Shopping -->
+      <div class="continue-shopping">
+        <button 
+          type="button" 
+          class="btn btn-outline"
+          (click)="onContinueShopping()">
+          <i class="icon-arrow-left"></i>
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar">
+      <app-cart-summary
+        [summary]="cartSummary"
+        [loading]="loading"
+        [showDiscountInput]="true"
+        [showCheckoutButton]="true"
+        (applyDiscount)="onApplyDiscount($event)"
+        (removeDiscount)="onRemoveDiscount()"
+        (proceedToCheckout)="onProceedToCheckout()">
+      </app-cart-summary>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="loading && hasItems">
+    <div class="loading-spinner"></div>
+  </div>
+</div>

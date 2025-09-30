@@ -1,0 +1,127 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <h1>Create Account</h1>
+      <p>Join us and start shopping</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+      <!-- Error Display -->
+      <div *ngIf="error$ | async as error" class="error-message">
+        {{ error }}
+      </div>
+
+      <!-- Name Fields Row -->
+      <div class="name-row">
+        <div class="form-group">
+          <label for="firstName">First Name</label>
+          <input
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            placeholder="Enter first name"
+            [class.error]="getFieldError('firstName')"
+          />
+          <div *ngIf="getFieldError('firstName')" class="field-error">
+            {{ getFieldError('firstName') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last Name</label>
+          <input
+            id="lastName"
+            type="text"
+            formControlName="lastName"
+            placeholder="Enter last name"
+            [class.error]="getFieldError('lastName')"
+          />
+          <div *ngIf="getFieldError('lastName')" class="field-error">
+            {{ getFieldError('lastName') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+          [class.error]="getFieldError('email')"
+        />
+        <div *ngIf="getFieldError('email')" class="field-error">
+          {{ getFieldError('email') }}
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Create a password"
+          [class.error]="getFieldError('password')"
+        />
+        
+        <!-- Password Strength Indicator -->
+        <div *ngIf="registerForm.get('password')?.value" class="password-strength">
+          <div class="strength-bar">
+            <div 
+              class="strength-fill" 
+              [class.weak]="getPasswordStrength() === 'weak'"
+              [class.medium]="getPasswordStrength() === 'medium'"
+              [class.strong]="getPasswordStrength() === 'strong'"
+            ></div>
+          </div>
+          <span class="strength-text" [class]="getPasswordStrength()">
+            {{ getPasswordStrength() | titlecase }} Password
+          </span>
+        </div>
+
+        <div *ngIf="getFieldError('password')" class="field-error">
+          {{ getFieldError('password') }}
+        </div>
+      </div>
+
+      <!-- Confirm Password Field -->
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="Confirm your password"
+          [class.error]="getFieldError('confirmPassword')"
+        />
+        <div *ngIf="getFieldError('confirmPassword')" class="field-error">
+          {{ getFieldError('confirmPassword') }}
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="register-btn"
+        [disabled]="registerForm.invalid || (isLoading$ | async)"
+      >
+        <span *ngIf="!(isLoading$ | async)">Create Account</span>
+        <span *ngIf="isLoading$ | async" class="loading-spinner">
+          <i class="spinner"></i>
+          Creating Account...
+        </span>
+      </button>
+    </form>
+
+    <!-- Login Link -->
+    <div class="register-footer">
+      <p>Already have an account? 
+        <a (click)="navigateToLogin()" class="login-link">Sign In</a>
+      </p>
+    </div>
+  </div>
+</div>

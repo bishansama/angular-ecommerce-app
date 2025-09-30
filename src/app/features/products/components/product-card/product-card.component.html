@@ -1,0 +1,70 @@
+<div class="product-card" [class.list-view]="viewMode === 'list'" (click)="onViewDetails()">
+  <div class="product-image-container">
+    <img [src]="product.thumbnail" [alt]="product.name" class="product-image">
+    
+    <!-- Discount Badge -->
+    <div *ngIf="hasDiscount" class="discount-badge">
+      -{{ discountPercentage }}%
+    </div>
+    
+    <!-- Stock Status -->
+    <div *ngIf="!isInStock" class="out-of-stock-overlay">
+      <span>{{ stockStatus }}</span>
+    </div>
+    
+    <!-- Low Stock Badge -->
+    <div *ngIf="stockStatus === 'Low Stock'" class="low-stock-badge">
+      Only {{ product.stockQuantity }} left!
+    </div>
+  </div>
+
+  <div class="product-info">
+    <!-- Brand -->
+    <div class="product-brand">{{ product.brand }}</div>
+    
+    <!-- Name -->
+    <h3 class="product-name">{{ product.name }}</h3>
+    
+    <!-- Rating -->
+    <div class="product-rating">
+      <div class="stars">
+        <span 
+          *ngFor="let star of ratingStars" 
+          class="star"
+          [ngClass]="getStarClass(star)"
+        >
+          ★
+        </span>
+      </div>
+      <span class="rating-text">{{ product.rating }} ({{ product.reviewCount }})</span>
+    </div>
+
+    <!-- Price -->
+    <div class="product-price">
+      <span class="current-price">${{ product.price | number:'1.2-2' }}</span>
+      <span *ngIf="hasDiscount" class="original-price">
+        ${{ product.originalPrice | number:'1.2-2' }}
+      </span>
+      <span *ngIf="hasDiscount" class="savings">
+        Save ${{ ((product.originalPrice || 0) - product.price) | number:'1.2-2' }}
+      </span>
+    </div>
+
+    <!-- Tags -->
+    <div class="product-tags" *ngIf="product.tags && product.tags.length > 0">
+      <span *ngFor="let tag of product.tags.slice(0, 3)" class="tag">
+        {{ tag }}
+      </span>
+    </div>
+
+    <!-- Add to Cart Button -->
+    <button 
+      class="add-to-cart-btn"
+      [disabled]="!isInStock"
+      (click)="onAddToCart(); $event.stopPropagation()"
+    >
+      <span *ngIf="isInStock">Add to Cart</span>
+      <span *ngIf="!isInStock">{{ stockStatus }}</span>
+    </button>
+  </div>
+</div>

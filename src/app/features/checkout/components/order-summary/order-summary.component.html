@@ -1,0 +1,77 @@
+<div class="order-summary">
+  <div class="summary-header">
+    <h3>Order Summary</h3>
+    <span class="item-count" *ngIf="itemCount > 0">{{ itemCount }} item{{ itemCount !== 1 ? 's' : '' }}</span>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p>Loading order details...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && !hasItems">
+    <i class="icon-shopping-cart"></i>
+    <p>Your cart is empty</p>
+  </div>
+
+  <!-- Order Items -->
+  <div class="order-items" *ngIf="!loading && hasItems">
+    <div class="order-item" *ngFor="let item of cart?.items">
+      <div class="item-image">
+        <img [src]="item.productImage" [alt]="item.productName" />
+      </div>
+      <div class="item-details">
+        <h4 class="item-name">{{ item.productName }}</h4>
+        <p class="item-variant" *ngIf="item.selectedVariant">
+          {{ getVariantDisplay(item) }}
+        </p>
+        <div class="item-pricing">
+          <span class="quantity">Qty: {{ item.quantity }}</span>
+          <span class="price">${{ getItemTotal(item).toFixed(2) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price Breakdown -->
+  <div class="price-breakdown" *ngIf="!loading && cartSummary">
+    <div class="price-row">
+      <span class="label">Subtotal:</span>
+      <span class="value">${{ cartSummary.subtotal.toFixed(2) }}</span>
+    </div>
+    
+    <div class="price-row" *ngIf="cartSummary.discount > 0">
+      <span class="label">Discount:</span>
+      <span class="value discount">-${{ cartSummary.discount.toFixed(2) }}</span>
+    </div>
+    
+    <div class="price-row">
+      <span class="label">Shipping:</span>
+      <span class="value">
+        <span *ngIf="cartSummary.shipping > 0">${{ cartSummary.shipping.toFixed(2) }}</span>
+        <span *ngIf="cartSummary.shipping === 0" class="free">FREE</span>
+      </span>
+    </div>
+    
+    <div class="price-row">
+      <span class="label">Tax:</span>
+      <span class="value">${{ cartSummary.tax.toFixed(2) }}</span>
+    </div>
+    
+    <div class="price-row total">
+      <span class="label">Total:</span>
+      <span class="value">${{ cartSummary.total.toFixed(2) }}</span>
+    </div>
+  </div>
+
+  <!-- Security Badge -->
+  <div class="security-badge">
+    <i class="icon-shield-check"></i>
+    <div class="badge-text">
+      <strong>Secure Checkout</strong>
+      <p>Your payment information is encrypted and secure</p>
+    </div>
+  </div>
+</div>

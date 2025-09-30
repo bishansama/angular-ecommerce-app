@@ -1,0 +1,167 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="shipping-form">
+  <!-- Personal Information -->
+  <div class="form-section">
+    <h4>Personal Information</h4>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="firstName">First Name *</label>
+        <input
+          type="text"
+          id="firstName"
+          formControlName="firstName"
+          [class.error]="isFieldInvalid('firstName')"
+          placeholder="Enter your first name"
+          autocomplete="given-name">
+        <div class="error-message" *ngIf="getFieldError('firstName')">
+          {{ getFieldError('firstName') }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="lastName">Last Name *</label>
+        <input
+          type="text"
+          id="lastName"
+          formControlName="lastName"
+          [class.error]="isFieldInvalid('lastName')"
+          placeholder="Enter your last name"
+          autocomplete="family-name">
+        <div class="error-message" *ngIf="getFieldError('lastName')">
+          {{ getFieldError('lastName') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          [class.error]="isFieldInvalid('email')"
+          placeholder="Enter your email address"
+          autocomplete="email">
+        <div class="error-message" *ngIf="getFieldError('email')">
+          {{ getFieldError('email') }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input
+          type="tel"
+          id="phone"
+          formControlName="phone"
+          [class.error]="isFieldInvalid('phone')"
+          placeholder="Enter your phone number"
+          autocomplete="tel">
+        <div class="error-message" *ngIf="getFieldError('phone')">
+          {{ getFieldError('phone') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shipping Address -->
+  <div class="form-section">
+    <h4>Shipping Address</h4>
+    
+    <div class="form-group">
+      <label for="address">Street Address *</label>
+      <input
+        type="text"
+        id="address"
+        formControlName="address"
+        [class.error]="isFieldInvalid('address')"
+        placeholder="Enter your street address"
+        autocomplete="street-address">
+      <div class="error-message" *ngIf="getFieldError('address')">
+        {{ getFieldError('address') }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="city">City *</label>
+        <input
+          type="text"
+          id="city"
+          formControlName="city"
+          [class.error]="isFieldInvalid('city')"
+          placeholder="Enter your city"
+          autocomplete="address-level2">
+        <div class="error-message" *ngIf="getFieldError('city')">
+          {{ getFieldError('city') }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="state">State/Province *</label>
+        <select
+          id="state"
+          formControlName="state"
+          [class.error]="isFieldInvalid('state')"
+          autocomplete="address-level1">
+          <option value="">Select a state</option>
+          <option *ngFor="let state of states" [value]="state">{{ state }}</option>
+        </select>
+        <div class="error-message" *ngIf="getFieldError('state')">
+          {{ getFieldError('state') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="zipCode">ZIP/Postal Code *</label>
+        <input
+          type="text"
+          id="zipCode"
+          formControlName="zipCode"
+          [class.error]="isFieldInvalid('zipCode')"
+          placeholder="Enter ZIP code"
+          autocomplete="postal-code">
+        <div class="error-message" *ngIf="getFieldError('zipCode')">
+          {{ getFieldError('zipCode') }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="country">Country *</label>
+        <select
+          id="country"
+          formControlName="country"
+          [class.error]="isFieldInvalid('country')"
+          autocomplete="country">
+          <option *ngFor="let country of countries" [value]="country.code">
+            {{ country.name }}
+          </option>
+        </select>
+        <div class="error-message" *ngIf="getFieldError('country')">
+          {{ getFieldError('country') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Address Option -->
+  <div class="form-section">
+    <div class="checkbox-group">
+      <input type="checkbox" id="saveAddress" (change)="saveAddress()">
+      <label for="saveAddress">Save this address for future orders</label>
+    </div>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="form-actions">
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="form.invalid || loading">
+      <span *ngIf="loading" class="loading-spinner"></span>
+      <span *ngIf="!loading">Continue to Payment</span>
+    </button>
+  </div>
+</form>

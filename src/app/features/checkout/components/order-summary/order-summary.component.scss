@@ -1,0 +1,248 @@
+.order-summary {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  position: sticky;
+  top: 2rem;
+}
+
+.summary-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid #e9ecef;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .item-count {
+    font-size: 0.875rem;
+    color: #6c757d;
+    background: #f8f9fa;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+  }
+}
+
+.loading-state {
+  padding: 3rem 1.5rem;
+  text-align: center;
+
+  .loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #e9ecef;
+    border-top: 3px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  p {
+    margin: 0;
+    color: #6c757d;
+    font-size: 0.875rem;
+  }
+}
+
+.empty-state {
+  padding: 3rem 1.5rem;
+  text-align: center;
+
+  .icon-shopping-cart {
+    font-size: 3rem;
+    color: #dee2e6;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    margin: 0;
+    color: #6c757d;
+    font-size: 0.875rem;
+  }
+}
+
+.order-items {
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 0;
+
+  .order-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid #f8f9fa;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .item-image {
+      flex-shrink: 0;
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8f9fa;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .item-details {
+      flex: 1;
+      min-width: 0;
+
+      .item-name {
+        margin: 0 0 0.25rem 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #1a1a1a;
+        line-height: 1.4;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .item-variant {
+        margin: 0 0 0.5rem 0;
+        font-size: 0.75rem;
+        color: #6c757d;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .item-pricing {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .quantity {
+          font-size: 0.75rem;
+          color: #6c757d;
+        }
+
+        .price {
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: #1a1a1a;
+        }
+      }
+    }
+  }
+}
+
+.price-breakdown {
+  padding: 1.5rem;
+  border-top: 1px solid #e9ecef;
+
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &.total {
+      padding-top: 0.75rem;
+      border-top: 1px solid #e9ecef;
+      font-weight: 600;
+      font-size: 1.125rem;
+
+      .label {
+        color: #1a1a1a;
+      }
+
+      .value {
+        color: #1a1a1a;
+      }
+    }
+
+    .label {
+      font-size: 0.875rem;
+      color: #495057;
+    }
+
+    .value {
+      font-size: 0.875rem;
+      color: #1a1a1a;
+      font-weight: 500;
+
+      &.discount {
+        color: #28a745;
+      }
+
+      &.free {
+        color: #28a745;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.security-badge {
+  padding: 1.5rem;
+  background: #f8f9fa;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  .icon-shield-check {
+    font-size: 1.25rem;
+    color: #28a745;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+
+  .badge-text {
+    strong {
+      display: block;
+      font-size: 0.875rem;
+      color: #1a1a1a;
+      margin-bottom: 0.25rem;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.75rem;
+      color: #6c757d;
+      line-height: 1.4;
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Scrollbar Styling */
+.order-items::-webkit-scrollbar {
+  width: 4px;
+}
+
+.order-items::-webkit-scrollbar-track {
+  background: #f8f9fa;
+}
+
+.order-items::-webkit-scrollbar-thumb {
+  background: #dee2e6;
+  border-radius: 2px;
+}
+
+.order-items::-webkit-scrollbar-thumb:hover {
+  background: #adb5bd;
+}

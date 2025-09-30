@@ -1,0 +1,162 @@
+<div class="checkout-container">
+  <!-- Header -->
+  <div class="checkout-header">
+    <h1>Checkout</h1>
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="progressPercentage"></div>
+    </div>
+    <div class="step-indicators">
+      <div class="step" 
+           [class.active]="currentStep === 1" 
+           [class.completed]="currentStep > 1"
+           (click)="goToStep(1)">
+        <span class="step-number">1</span>
+        <span class="step-label">Shipping</span>
+      </div>
+      <div class="step" 
+           [class.active]="currentStep === 2" 
+           [class.completed]="currentStep > 2"
+           (click)="goToStep(2)">
+        <span class="step-number">2</span>
+        <span class="step-label">Payment</span>
+      </div>
+      <div class="step" 
+           [class.active]="currentStep === 3"
+           (click)="goToStep(3)">
+        <span class="step-number">3</span>
+        <span class="step-label">Review</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-message" *ngIf="error">
+    <i class="icon-alert-circle"></i>
+    <span>{{ error }}</span>
+    <button type="button" class="close-btn" (click)="error = null">
+      <i class="icon-x"></i>
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="checkout-content">
+    <div class="checkout-main">
+      <!-- Step 1: Shipping Information -->
+      <div class="step-content" *ngIf="currentStep === 1">
+        <div class="step-header">
+          <h2>{{ stepTitle }}</h2>
+          <p>Please provide your shipping information</p>
+        </div>
+        <app-shipping-form
+          [form]="shippingForm"
+          [loading]="loading"
+          (formSubmit)="onShippingFormSubmit($event)">
+        </app-shipping-form>
+      </div>
+
+      <!-- Step 2: Payment Information -->
+      <div class="step-content" *ngIf="currentStep === 2">
+        <div class="step-header">
+          <h2>{{ stepTitle }}</h2>
+          <p>Please provide your payment information</p>
+        </div>
+        <app-payment-form
+          [form]="paymentForm"
+          [loading]="loading"
+          [shippingAddress]="shippingAddress"
+          (formSubmit)="onPaymentFormSubmit($event)">
+        </app-payment-form>
+      </div>
+
+      <!-- Step 3: Review & Place Order -->
+      <div class="step-content" *ngIf="currentStep === 3">
+        <div class="step-header">
+          <h2>{{ stepTitle }}</h2>
+          <p>Please review your order before placing it</p>
+        </div>
+
+        <!-- Order Review -->
+        <div class="order-review">
+          <!-- Shipping Information Review -->
+          <div class="review-section">
+            <h3>Shipping Information</h3>
+            <div class="review-content" *ngIf="shippingAddress">
+              <p><strong>{{ shippingAddress.firstName }} {{ shippingAddress.lastName }}</strong></p>
+              <p>{{ shippingAddress.address }}</p>
+              <p>{{ shippingAddress.city }}, {{ shippingAddress.state }} {{ shippingAddress.zipCode }}</p>
+              <p>{{ shippingAddress.country }}</p>
+              <p>Email: {{ shippingAddress.email }}</p>
+              <p>Phone: {{ shippingAddress.phone }}</p>
+            </div>
+            <button type="button" class="edit-btn" (click)="goToStep(1)">
+              <i class="icon-edit"></i> Edit
+            </button>
+          </div>
+
+          <!-- Payment Information Review -->
+          <div class="review-section">
+            <h3>Payment Information</h3>
+            <div class="review-content" *ngIf="paymentMethod">
+              <p><strong>{{ paymentMethod.type | titlecase }}</strong></p>
+              <p *ngIf="paymentMethod.cardNumber">**** **** **** {{ paymentMethod.cardNumber.slice(-4) }}</p>
+              <p *ngIf="paymentMethod.cardholderName">{{ paymentMethod.cardholderName }}</p>
+            </div>
+            <button type="button" class="edit-btn" (click)="goToStep(2)">
+              <i class="icon-edit"></i> Edit
+            </button>
+          </div>
+        </div>
+
+        <!-- Place Order Button -->
+        <div class="place-order-section">
+          <button 
+            type="button" 
+            class="btn btn-primary btn-large"
+            [disabled]="loading || !canProceed"
+            (click)="placeOrder()">
+            <span *ngIf="loading" class="loading-spinner"></span>
+            <span *ngIf="!loading">Place Order</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Summary Sidebar -->
+    <div class="checkout-sidebar">
+      <app-order-summary
+        [cart]="cart"
+        [cartSummary]="cartSummary"
+        [loading]="loading">
+      </app-order-summary>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="checkout-navigation" *ngIf="currentStep < 3">
+    <button 
+      type="button" 
+      class="btn btn-outline"
+      [disabled]="isFirstStep || loading"
+      (click)="previousStep()">
+      <i class="icon-arrow-left"></i>
+      Previous
+    </button>
+    
+    <button 
+      type="button" 
+      class="btn btn-primary"
+      [disabled]="!canProceed || loading"
+      (click)="nextStep()">
+      <span *ngIf="loading" class="loading-spinner"></span>
+      <span *ngIf="!loading">
+        {{ isLastStep ? 'Review Order' : 'Continue' }}
+        <i class="icon-arrow-right" *ngIf="!isLastStep"></i>
+      </span>
+    </button>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="loading-spinner"></div>
+  </div>
+</div>

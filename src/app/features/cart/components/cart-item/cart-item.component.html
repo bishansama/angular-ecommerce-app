@@ -1,0 +1,86 @@
+<div class="cart-item" [class.loading]="loading">
+  <div class="item-image">
+    <img [src]="item.productImage" [alt]="item.productName" />
+    <div class="discount-badge" *ngIf="hasDiscount">
+      -{{ discountPercentage }}%
+    </div>
+  </div>
+
+  <div class="item-details">
+    <div class="item-header">
+      <h3 class="item-name">{{ item.productName }}</h3>
+      <button
+        class="remove-btn"
+        (click)="onRemove()"
+        [disabled]="loading"
+        aria-label="Remove item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="item-variant" *ngIf="item.selectedVariant">
+      <span class="variant-label">{{ item.selectedVariant?.name }}:</span>
+      <span class="variant-value">{{ item.selectedVariant?.value }}</span>
+    </div>
+
+    <div class="item-stock" [class.out-of-stock]="!item.inStock">
+      <span *ngIf="item.inStock" class="in-stock">In Stock</span>
+      <span *ngIf="!item.inStock" class="out-of-stock">Out of Stock</span>
+    </div>
+
+    <div class="item-actions">
+      <div class="quantity-controls">
+        <button
+          class="quantity-btn decrease"
+          (click)="onDecreaseQuantity()"
+          [disabled]="loading || item.quantity <= 1 || !item.inStock"
+          aria-label="Decrease quantity">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14"/>
+          </svg>
+        </button>
+
+        <input
+          type="number"
+          class="quantity-input"
+          [value]="item.quantity"
+          [min]="1"
+          [max]="item.maxQuantity"
+          [disabled]="loading || !item.inStock"
+          (change)="onQuantityChange($event)"
+          aria-label="Item quantity" />
+
+        <button
+          class="quantity-btn increase"
+          (click)="onIncreaseQuantity()"
+          [disabled]="loading || item.quantity >= item.maxQuantity || !item.inStock"
+          aria-label="Increase quantity">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="item-pricing">
+        <div class="current-price">${{ totalPrice | number:'1.2-2' }}</div>
+        <div class="price-per-unit">
+          <span class="current-unit-price">${{ item.price | number:'1.2-2' }} each</span>
+          <span class="original-unit-price" *ngIf="hasDiscount">
+            ${{ item.originalPrice | number:'1.2-2' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stock-warning" *ngIf="item.quantity >= item.maxQuantity && item.inStock">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>Maximum quantity reached ({{ item.maxQuantity }} available)</span>
+    </div>
+  </div>
+</div>

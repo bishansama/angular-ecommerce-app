@@ -1,0 +1,160 @@
+<div class="order-history">
+  <div class="page-header">
+    <h1>Order History</h1>
+    <p class="total-orders" *ngIf="!isLoading">{{ totalOrders }} order{{ totalOrders !== 1 ? 's' : '' }} found</p>
+  </div>
+
+  <!-- Filters and Controls -->
+  <div class="filters-section">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label for="status-filter">Order Status:</label>
+        <select id="status-filter" [(ngModel)]="selectedStatus" (change)="onFilterChange()">
+          <option value="">All Statuses</option>
+          <option *ngFor="let status of orderStatuses" [value]="status">
+            {{ status | titlecase }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="payment-filter">Payment Status:</label>
+        <select id="payment-filter" [(ngModel)]="selectedPaymentStatus" (change)="onFilterChange()">
+          <option value="">All Payment Statuses</option>
+          <option *ngFor="let status of paymentStatuses" [value]="status">
+            {{ status | titlecase }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="sort-filter">Sort By:</label>
+        <select id="sort-filter" [(ngModel)]="sortBy" (change)="onSortChange()">
+          <option value="createdAt">Date</option>
+          <option value="total">Total Amount</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="direction-filter">Direction:</label>
+        <select id="direction-filter" [(ngModel)]="sortDirection" (change)="onSortChange()">
+          <option value="desc">Descending</option>
+          <option value="asc">Ascending</option>
+        </select>
+      </div>
+
+      <button class="clear-filters-btn" (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Loading your orders...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!isLoading && orders.length === 0">
+    <div class="empty-icon">📦</div>
+    <h3>No Orders Found</h3>
+    <p>You haven't placed any orders yet or no orders match your current filters.</p>
+    <button class="clear-filters-btn" (click)="clearFilters()" *ngIf="selectedStatus || selectedPaymentStatus">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Orders List -->
+  <div class="orders-list" *ngIf="!isLoading && orders.length > 0">
+    <div class="order-card" *ngFor="let order of orders">
+      <div class="order-header">
+        <div class="order-info">
+          <h3 class="order-id">Order #{{ order.id }}</h3>
+          <p class="order-date">{{ order.createdAt | date:'medium' }}</p>
+        </div>
+        <div class="order-status">
+          <span class="status-badge" [class]="getStatusClass(order.status)">
+            {{ order.status | titlecase }}
+          </span>
+          <span class="payment-badge" [class]="getPaymentStatusClass(order.paymentStatus)">
+            {{ order.paymentStatus | titlecase }}
+          </span>
+        </div>
+      </div>
+
+      <div class="order-items">
+        <div class="item-summary" *ngFor="let item of order.items; let i = index">
+          <img [src]="item.productImage" [alt]="item.productName" class="item-image">
+          <div class="item-details">
+            <h4 class="item-name">{{ item.productName }}</h4>
+            <p class="item-variant" *ngIf="item.selectedVariant">
+              {{ item.selectedVariant.name }}: {{ item.selectedVariant.value }}
+            </p>
+            <p class="item-quantity">Qty: {{ item.quantity }}</p>
+          </div>
+          <div class="item-price">
+            ${{ (item.price * item.quantity).toFixed(2) }}
+          </div>
+        </div>
+      </div>
+
+      <div class="order-footer">
+        <div class="order-total">
+          <span class="total-label">Total: </span>
+          <span class="total-amount">${{ order.total.toFixed(2) }}</span>
+        </div>
+        <div class="order-actions">
+          <button class="action-btn view-details" (click)="viewOrderDetails(order.id)">
+            View Details
+          </button>
+          <button 
+            class="action-btn reorder" 
+            (click)="reorderItems(order)"
+            *ngIf="order.status === 'delivered'"
+          >
+            Reorder
+          </button>
+          <button 
+            class="action-btn cancel" 
+            (click)="cancelOrder(order.id)"
+            *ngIf="order.status === 'pending' || order.status === 'confirmed'"
+          >
+            Cancel Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="!isLoading && totalPages > 1">
+    <button 
+      class="page-btn prev" 
+      [disabled]="currentPage === 1"
+      (click)="onPageChange(currentPage - 1)"
+    >
+      Previous
+    </button>
+    
+    <div class="page-numbers">
+      <button 
+        *ngFor="let page of [].constructor(totalPages); let i = index"
+        class="page-btn"
+        [class.active]="currentPage === i + 1"
+        (click)="onPageChange(i + 1)"
+      >
+        {{ i + 1 }}
+      </button>
+    </div>
+    
+    <button 
+      class="page-btn next" 
+      [disabled]="currentPage === totalPages"
+      (click)="onPageChange(currentPage + 1)"
+    >
+      Next
+    </button>
+  </div>
+</div>

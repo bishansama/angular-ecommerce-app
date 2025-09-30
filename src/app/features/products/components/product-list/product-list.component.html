@@ -1,0 +1,175 @@
+<div class="product-list-container">
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="search-bar">
+      <input 
+          type="text" 
+          placeholder="Search products..." 
+          [value]="searchQuery"
+          (input)="onSearch($any($event.target).value)"
+          class="search-input">
+      <i class="search-icon">🔍</i>
+    </div>
+    
+    <div class="view-controls">
+      <button 
+        class="view-btn"
+        [class.active]="viewMode === 'grid'"
+        (click)="onViewModeChange('grid')">
+        <i class="icon">⊞</i>
+      </button>
+      <button 
+        class="view-btn"
+        [class.active]="viewMode === 'list'"
+        (click)="onViewModeChange('list')">
+        <i class="icon">☰</i>
+      </button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- Filters Sidebar -->
+    <aside class="filters-sidebar">
+      <div class="filter-section">
+        <h3>Filters</h3>
+        <button class="clear-filters-btn" (click)="clearFilters()">Clear All</button>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="filter-group">
+        <h4>Category</h4>
+        <select 
+          [value]="selectedCategory" 
+          (change)="onCategoryChange($any($event.target).value)"
+          class="filter-select">
+          <option value="">All Categories</option>
+          <option *ngFor="let category of categories" [value]="category">
+            {{ category }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Brand Filter -->
+      <div class="filter-group">
+        <h4>Brand</h4>
+        <select 
+          [value]="selectedBrand" 
+          (change)="onBrandChange($any($event.target).value)"
+          class="filter-select">
+          <option value="">All Brands</option>
+          <option *ngFor="let brand of brands" [value]="brand">
+            {{ brand }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Price Range Filter -->
+      <div class="filter-group">
+        <h4>Price Range</h4>
+        <div class="price-inputs">
+          <input 
+            type="number" 
+            placeholder="Min" 
+            [value]="minPrice || ''"
+            (input)="minPrice = $any($event.target).value ? +$any($event.target).value : null"
+            (change)="onPriceRangeChange()"
+            class="price-input">
+          <span>-</span>
+          <input 
+            type="number" 
+            placeholder="Max" 
+            [value]="maxPrice || ''"
+            (input)="maxPrice = $any($event.target).value ? +$any($event.target).value : null"
+            (change)="onPriceRangeChange()"
+            class="price-input">
+        </div>
+      </div>
+    </aside>
+
+    <!-- Products Section -->
+    <main class="products-section">
+      <!-- Sort Controls -->
+      <div class="sort-controls">
+        <div class="results-info">
+          <span *ngIf="!loading">{{ totalProducts }} products found</span>
+          <span *ngIf="loading">Loading...</span>
+        </div>
+        
+        <div class="sort-options">
+          <label>Sort by:</label>
+          <select 
+            [value]="sortBy + '-' + sortDirection" 
+            (change)="onSortChange($any($event.target).value.split('-')[0])"
+            class="sort-select">
+            <option value="name-asc">Name (A-Z)</option>
+            <option value="name-desc">Name (Z-A)</option>
+            <option value="price-asc">Price (Low to High)</option>
+            <option value="price-asc">Price (Low to High)</option>
+            <option value="price-desc">Price (High to Low)</option>
+            <option value="rating-desc">Rating (High to Low)</option>
+            <option value="createdAt-desc">Newest First</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>Loading products...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="error && !loading" class="error-state">
+        <p>{{ error }}</p>
+        <button (click)="loadProducts()" class="retry-btn">Try Again</button>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && !error && products.length === 0" class="empty-state">
+        <p>No products found matching your criteria.</p>
+        <button (click)="clearFilters()" class="clear-filters-btn">Clear Filters</button>
+      </div>
+
+      <!-- Products Grid/List -->
+      <div 
+        *ngIf="!loading && !error && products.length > 0" 
+        class="products-container"
+        [class.grid-view]="viewMode === 'grid'"
+        [class.list-view]="viewMode === 'list'">
+        
+        <app-product-card
+          *ngFor="let product of products; trackBy: trackByProductId"
+          [product]="product"
+          [viewMode]="viewMode"
+          (addToCart)="onAddToCart($event)"
+          (viewDetails)="onViewProductDetails($event)">
+        </app-product-card>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="!loading && !error && totalPages > 1" class="pagination">
+        <button 
+          class="page-btn"
+          [disabled]="currentPage === 1"
+          (click)="onPageChange(currentPage - 1)">
+          ← Previous
+        </button>
+
+        <button 
+          *ngFor="let page of getPaginationArray()"
+          class="page-btn"
+          [class.active]="page === currentPage"
+          (click)="onPageChange(page)">
+          {{ page }}
+        </button>
+
+        <button 
+          class="page-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="onPageChange(currentPage + 1)">
+          Next →
+        </button>
+      </div>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,140 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="payment-form">
+  <!-- Payment Method Selection -->
+  <div class="form-section">
+    <h4>Payment Method</h4>
+    
+    <div class="payment-methods">
+      <div 
+        *ngFor="let method of paymentMethods" 
+        class="payment-method"
+        [class.selected]="selectedPaymentMethod === method.id"
+        (click)="onPaymentMethodChange(method.id)">
+        <input 
+          type="radio" 
+          [id]="method.id" 
+          [value]="method.id"
+          formControlName="paymentMethod"
+          [checked]="selectedPaymentMethod === method.id">
+        <label [for]="method.id">
+          <span class="method-icon">{{ method.icon }}</span>
+          <span class="method-name">{{ method.name }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Information (shown only for card payments) -->
+  <div class="form-section" *ngIf="isCardPayment()">
+    <h4>Card Information</h4>
+    
+    <div class="form-group">
+      <label for="cardNumber">Card Number *</label>
+      <div class="card-input-wrapper">
+        <input
+          type="text"
+          id="cardNumber"
+          formControlName="cardNumber"
+          [class.error]="isFieldInvalid('cardNumber')"
+          placeholder="1234 5678 9012 3456"
+          maxlength="19"
+          autocomplete="cc-number">
+        <div class="card-type-icon" *ngIf="detectedCardType">
+          <span [class]="'card-icon ' + detectedCardType"></span>
+        </div>
+      </div>
+      <div class="error-message" *ngIf="getFieldError('cardNumber')">
+        {{ getFieldError('cardNumber') }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="expiryDate">Expiry Date *</label>
+        <input
+          type="text"
+          id="expiryDate"
+          placeholder="MM/YY"
+          maxlength="5"
+          (input)="formatExpiryDate($event)"
+          [class.error]="isFieldInvalid('expiryMonth') || isFieldInvalid('expiryYear')"
+          autocomplete="cc-exp">
+        <div class="error-message" *ngIf="getFieldError('expiryMonth') || getFieldError('expiryYear')">
+          {{ getFieldError('expiryMonth') || getFieldError('expiryYear') }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="cvv">CVV *</label>
+        <input
+          type="text"
+          id="cvv"
+          formControlName="cvv"
+          [class.error]="isFieldInvalid('cvv')"
+          placeholder="123"
+          maxlength="4"
+          autocomplete="cc-csc">
+        <div class="error-message" *ngIf="getFieldError('cvv')">
+          {{ getFieldError('cvv') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="cardholderName">Cardholder Name *</label>
+      <input
+        type="text"
+        id="cardholderName"
+        formControlName="cardholderName"
+        [class.error]="isFieldInvalid('cardholderName')"
+        placeholder="Enter name as shown on card"
+        autocomplete="cc-name">
+      <div class="error-message" *ngIf="getFieldError('cardholderName')">
+        {{ getFieldError('cardholderName') }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Alternative Payment Info -->
+  <div class="form-section" *ngIf="!isCardPayment()">
+    <div class="alternative-payment-info">
+      <div class="info-card">
+        <div class="info-icon">
+          {{ getSelectedPaymentMethodIcon() }}
+        </div>
+        <div class="info-content">
+          <h5>{{ getSelectedPaymentMethodName() }}</h5>
+          <p *ngIf="selectedPaymentMethod === 'paypal'">
+            You will be redirected to PayPal to complete your payment securely.
+          </p>
+          <p *ngIf="selectedPaymentMethod === 'apple_pay'">
+            Use Touch ID or Face ID to pay with Apple Pay.
+          </p>
+          <p *ngIf="selectedPaymentMethod === 'google_pay'">
+            Pay quickly and securely with Google Pay.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Notice -->
+  <div class="security-notice">
+    <div class="security-icon">🔒</div>
+    <div class="security-text">
+      <strong>Your payment information is secure</strong>
+      <p>We use industry-standard encryption to protect your data.</p>
+    </div>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="form-actions">
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="form.invalid || loading">
+      <span *ngIf="loading" class="loading-spinner"></span>
+      <span *ngIf="!loading && isCardPayment()">Complete Payment</span>
+      <span *ngIf="!loading && !isCardPayment()">Continue with {{ getSelectedPaymentMethodName() }}</span>
+    </button>
+  </div>
+</form>

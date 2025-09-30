@@ -1,0 +1,223 @@
+<div class="product-detail-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Loading product details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-container">
+    <div class="error-icon">⚠️</div>
+    <h3>Error Loading Product</h3>
+    <p>{{ error }}</p>
+    <button class="retry-btn" (click)="loadProductDetails()">Try Again</button>
+  </div>
+
+  <!-- Product Content -->
+  <div *ngIf="product && !loading && !error" class="product-content">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a routerLink="/">Home</a>
+      <span class="separator">›</span>
+      <a [routerLink]="['/products']">Products</a>
+      <span class="separator">›</span>
+      <a [routerLink]="['/products', 'category', product.category]">{{ product.category }}</a>
+      <span class="separator">›</span>
+      <span class="current">{{ product.name }}</span>
+    </nav>
+
+    <div class="product-main">
+      <!-- Product Images -->
+      <div class="product-images">
+        <div class="main-image">
+          <img 
+            [src]="product.images[selectedImageIndex]" 
+            [alt]="product.name"
+            class="main-product-image"
+          />
+          <div *ngIf="product.originalPrice && product.originalPrice > product.price" class="discount-badge">
+            {{ getDiscountPercentage() }}% OFF
+          </div>
+        </div>
+        
+        <div class="image-thumbnails" *ngIf="product.images.length > 1">
+          <button 
+            *ngFor="let image of product.images; let i = index"
+            class="thumbnail-btn"
+            [class.active]="i === selectedImageIndex"
+            (click)="selectImage(i)"
+          >
+            <img [src]="image" [alt]="'Product image ' + (i + 1)" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info">
+        <div class="product-header">
+          <h1 class="product-title">{{ product.name }}</h1>
+          <div class="product-brand">{{ product.brand }}</div>
+          
+          <div class="product-rating">
+            <div class="stars">
+              <span *ngFor="let star of getStarArray()" 
+                    class="star" 
+                    [class.filled]="star <= product.rating">★</span>
+            </div>
+            <span class="rating-text">({{ product.reviewCount }} reviews)</span>
+          </div>
+        </div>
+
+        <div class="product-pricing">
+          <div class="price-container">
+            <span class="current-price">${{ product.price | number:'1.2-2' }}</span>
+            <span *ngIf="product.originalPrice && product.originalPrice > product.price" 
+                  class="original-price">${{ product.originalPrice | number:'1.2-2' }}</span>
+          </div>
+          <div class="savings" *ngIf="product.originalPrice && product.originalPrice > product.price">
+            You save ${{ (product.originalPrice - product.price) | number:'1.2-2' }}
+          </div>
+        </div>
+
+        <div class="product-description">
+          <p>{{ product.description }}</p>
+        </div>
+
+        <!-- Product Features -->
+        <div class="product-features" *ngIf="product.features && product.features.length > 0">
+          <h3>Key Features</h3>
+          <ul>
+            <li *ngFor="let feature of product.features">{{ feature }}</li>
+          </ul>
+        </div>
+
+        <!-- Stock Status -->
+        <div class="stock-status">
+          <div *ngIf="isInStock" class="in-stock">
+            <span class="stock-icon">✓</span>
+            <span>In Stock ({{ product.stockQuantity }} available)</span>
+          </div>
+          <div *ngIf="!isInStock" class="out-of-stock">
+            <span class="stock-icon">✗</span>
+            <span>Out of Stock</span>
+          </div>
+        </div>
+
+        <!-- Quantity and Actions -->
+        <div class="product-actions" *ngIf="isInStock">
+          <div class="quantity-selector">
+            <label for="quantity">Quantity:</label>
+            <div class="quantity-controls">
+              <button 
+                class="quantity-btn" 
+                (click)="decreaseQuantity()"
+                [disabled]="quantity <= 1"
+              >-</button>
+              <input 
+                id="quantity"
+                type="number" 
+                [(ngModel)]="quantity" 
+                (change)="onQuantityChange($event)"
+                min="1" 
+                [max]="product.stockQuantity"
+                class="quantity-input"
+              />
+              <button 
+                class="quantity-btn" 
+                (click)="increaseQuantity()"
+                [disabled]="quantity >= product.stockQuantity"
+              >+</button>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button 
+              class="add-to-cart-btn"
+              (click)="addToCart()"
+              [disabled]="addingToCart"
+            >
+              <span *ngIf="!addingToCart">Add to Cart</span>
+              <span *ngIf="addingToCart">Adding...</span>
+            </button>
+            
+            <button 
+              class="buy-now-btn"
+              (click)="buyNow()"
+              [disabled]="addingToCart"
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="product-tags" *ngIf="product.tags && product.tags.length > 0">
+          <span class="tag" *ngFor="let tag of product.tags">#{{ tag }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Details Tabs -->
+    <div class="product-details-tabs">
+      <div class="tab-headers">
+        <button 
+          class="tab-header"
+          [class.active]="activeTab === 'specifications'"
+          (click)="activeTab = 'specifications'"
+        >
+          Specifications
+        </button>
+        <button 
+          class="tab-header"
+          [class.active]="activeTab === 'reviews'"
+          (click)="activeTab = 'reviews'"
+        >
+          Reviews ({{ product.reviewCount }})
+        </button>
+      </div>
+
+      <div class="tab-content">
+        <!-- Specifications Tab -->
+        <div *ngIf="activeTab === 'specifications'" class="specifications-tab">
+          <h3>Product Specifications</h3>
+          <div class="specifications-grid">
+            <div *ngFor="let spec of product.specifications" class="spec-item">
+              <span class="spec-name">{{ spec.name }}</span>
+              <span class="spec-value">{{ spec.value }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reviews Tab -->
+        <div *ngIf="activeTab === 'reviews'" class="reviews-tab">
+          <div class="reviews-summary">
+            <div class="average-rating">
+              <span class="rating-number">{{ product.rating }}</span>
+              <div class="stars">
+                <span *ngFor="let star of getStarArray()" 
+                      class="star" 
+                      [class.filled]="star <= product.rating">★</span>
+              </div>
+              <span class="total-reviews">Based on {{ product.reviewCount }} reviews</span>
+            </div>
+          </div>
+
+          <div class="reviews-list">
+            <div *ngFor="let review of mockReviews" class="review-item">
+              <div class="review-header">
+                <span class="reviewer-name">{{ review.userName }}</span>
+                <div class="review-rating">
+                  <span *ngFor="let star of getStarArray()" 
+                        class="star small" 
+                        [class.filled]="star <= review.rating">★</span>
+                </div>
+                <span class="review-date">{{ review.date | date:'mediumDate' }}</span>
+              </div>
+              <p class="review-comment">{{ review.comment }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
